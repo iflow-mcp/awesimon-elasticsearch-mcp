@@ -1,5 +1,5 @@
 {
-  "name": "@awesome-ai/elasticsearch-mcp",
+  "name": "@iflow-mcp/awesimon-elasticsearch-mcp",
   "version": "1.0.7",
   "description": "Elasticsearch MCP Server",
   "keywords": [
@@ -22,7 +22,7 @@
   "main": "dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "elasticsearch-mcp": "dist/index.js"
+    "iflow-mcp_awesimon-elasticsearch-mcp": "dist/index.js"
   },
   "files": [
     "dist"

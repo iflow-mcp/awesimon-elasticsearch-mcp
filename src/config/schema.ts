@@ -2,13 +2,16 @@ import { z } from "zod";
 import { ClientOptions } from "@elastic/elasticsearch";
 import fs from "fs";
 
+// 测试模式检查
+const isTestMode = process.env.MCP_TEST_MODE === "1";
+
 // 配置验证模式
 export const ConfigSchema = z
   .object({
     urls: z
       .union([
-        z.string().trim().min(1, "Elasticsearch URL cannot be empty").url("Invalid Elasticsearch URL format"),
-        z.array(z.string().trim().min(1, "Elasticsearch URL cannot be empty").url("Invalid Elasticsearch URL format"))
+        isTestMode ? z.string().default("http://localhost:9200") : z.string().trim().min(1, "Elasticsearch URL cannot be empty").url("Invalid Elasticsearch URL format"),
+        isTestMode ? z.array(z.string()).default(["http://localhost:9200"]) : z.array(z.string().trim().min(1, "Elasticsearch URL cannot be empty").url("Invalid Elasticsearch URL format"))
       ])
       .transform((val) => Array.isArray(val) ? val : [val])
       .describe("Elasticsearch server URLs (single URL or array of URLs)"),
@@ -77,10 +80,10 @@ export function loadConfigFromEnv(): ElasticsearchConfig {
   const urls = esHost.split(',').map(url => url.trim()).filter(url => url.length > 0);
   
   return {
-    urls: urls.length > 0 ? urls : [""],
+    urls: urls.length > 0 ? urls : (isTestMode ? ["http://localhost:9200"] : [""]),
     apiKey: process.env.ES_API_KEY || process.env.API_KEY || "",
     username: process.env.ES_USERNAME || process.env.USERNAME || "",
     password: process.env.ES_PASSWORD || process.env.PASSWORD || "",
     caCert: process.env.ES_CA_CERT || process.env.CA_CERT || "",
   };
-} 
+}
